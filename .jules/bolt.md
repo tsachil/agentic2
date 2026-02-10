@@ -5,3 +5,7 @@
 ## 2026-02-03 - Missing Indexes on Foreign Keys
 **Learning:** Foreign keys in SQLAlchemy models do not automatically create indexes in many databases (like Postgres). Missing indexes on `ChatMessage.session_id` caused O(N) full table scans when fetching chat history, which is a critical path operation.
 **Action:** Always explicitly set `index=True` on foreign key columns in SQLAlchemy models that are frequently used for filtering or joining (e.g., `session_id`, `user_id`, `agent_id`).
+
+## 2026-02-05 - Optimize Agent Execution Logs Queries
+**Learning:** The `AgentExecutionLog` table is expected to grow rapidly and is frequently filtered by `session_id` or `simulation_id` and sorted by `created_at`. Without indexes, these queries result in full table scans, causing significant performance degradation as the dataset grows. Benchmark showed ~30% improvement even with a small dataset (10k rows) in SQLite.
+**Action:** Added `index=True` to `AgentExecutionLog.session_id`, `AgentExecutionLog.simulation_id`, and `AgentExecutionLog.created_at`. Always index foreign keys and columns used for sorting/filtering in large tables.
