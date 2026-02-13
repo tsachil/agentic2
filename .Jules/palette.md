@@ -13,3 +13,7 @@
 ## 2025-05-22 - Action Button Context
 **Learning:** In lists of items (like agent cards), buttons with generic labels like "Manage" or "Chat" are confusing for screen reader users as they hear them repeated without context.
 **Action:** Always append the item name to the aria-label, e.g., `aria-label={\`Manage \${agent.name}\`}`.
+
+## 2025-05-23 - Chat Typography Whitespace
+**Learning:** Default Material UI `Typography` collapses whitespace, which breaks formatting for multiline chat messages or code snippets.
+**Action:** Always apply `whiteSpace: 'pre-wrap'` to message bubble containers to preserve user intent.
