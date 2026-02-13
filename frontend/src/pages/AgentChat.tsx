@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import type { KeyboardEvent } from 'react';
 import { 
   Box, 
   Typography, 
@@ -201,7 +202,8 @@ export default function AgentChat() {
                     color: msg.role === 'user' ? 'white' : 'text.primary',
                     maxWidth: '70%',
                     borderRadius: 2,
-                    position: 'relative'
+                    position: 'relative',
+                    whiteSpace: 'pre-wrap'
                     }}>
                     {msg.tool_calls && msg.tool_calls.length > 0 && (
                         <Box sx={{ mb: 1, display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
@@ -242,15 +244,27 @@ export default function AgentChat() {
         <Paper elevation={3} sx={{ p: 2, display: 'flex', gap: 1 }}>
           <TextField
             fullWidth
+            multiline
+            maxRows={4}
             placeholder="Type a message..."
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+            onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+              }
+            }}
             disabled={loading || !currentSessionId}
             size="small"
           />
-          <IconButton color="primary" onClick={handleSend} disabled={loading || !input.trim() || !currentSessionId}>
-            <SendIcon />
+          <IconButton
+            color="primary"
+            onClick={handleSend}
+            disabled={loading || !input.trim() || !currentSessionId}
+            aria-label={agent ? `Send message to ${agent.name}` : "Send message"}
+          >
+            {loading ? <CircularProgress size={24} /> : <SendIcon />}
           </IconButton>
         </Paper>
       </Box>
