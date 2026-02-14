@@ -27,14 +27,12 @@ export default function Login() {
     setError('');
     setIsLoading(true);
     
-    const formData = new FormData();
-    formData.append('username', email);
-    formData.append('password', password);
+    const params = new URLSearchParams();
+    params.append('username', email);
+    params.append('password', password);
 
     try {
-      const response = await apiClient.post('/auth/token', formData, {
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
-      });
+      const response = await apiClient.post('/auth/token', params);
       login(response.data.access_token);
       navigate('/');
     } catch (err) {
