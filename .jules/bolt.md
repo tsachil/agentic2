@@ -5,3 +5,7 @@
 ## 2026-02-03 - Missing Indexes on Foreign Keys
 **Learning:** Foreign keys in SQLAlchemy models do not automatically create indexes in many databases (like Postgres). Missing indexes on `ChatMessage.session_id` caused O(N) full table scans when fetching chat history, which is a critical path operation.
 **Action:** Always explicitly set `index=True` on foreign key columns in SQLAlchemy models that are frequently used for filtering or joining (e.g., `session_id`, `user_id`, `agent_id`).
+
+## 2026-02-14 - N+1 Query in Agent List
+**Learning:** The `read_agents` endpoint was triggering N+1 queries because `AgentResponse` includes a list of `tools`. Since `tools` is a many-to-many relationship, fetching a list of agents resulted in a separate query for each agent's tools.
+**Action:** Implemented `subqueryload(models.Agent.tools)` in the SQLAlchemy query to fetch all associated tools in a single batch query, reducing database round trips from O(N) to O(1).
