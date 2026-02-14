@@ -1,0 +1,12 @@
+
+> frontend@0.0.0 dev /app/frontend
+> vite --port 5173
+
+
+  VITE v7.3.1  ready in 399 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+4:51:23 PM [vite] (client) hmr update /src/pages/Login.tsx
+4:52:40 PM [vite] (client) hmr update /src/pages/Login.tsx
+ ELIFECYCLE  Command failed.
