@@ -45,6 +45,7 @@ class Agent(Base):
     __tablename__ = "agents"
 
     id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    # Indexed for faster filtering by user
     owner_id = Column(Integer, ForeignKey("users.id"), index=True)
     name = Column(String, nullable=False)
     description = Column(Text)
@@ -86,7 +87,8 @@ class Simulation(Base):
     __tablename__ = "simulations"
 
     id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
-    owner_id = Column(Integer, ForeignKey("users.id"))
+    # Indexed for faster filtering by user
+    owner_id = Column(Integer, ForeignKey("users.id"), index=True)
     name = Column(String)
     status = Column(String, default="active") # active, paused, completed
     agent_ids = Column(JSON) # List of agent IDs participating
@@ -137,8 +139,9 @@ class AgentExecutionLog(Base):
 
     id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
     agent_id = Column(String, ForeignKey("agents.id"), index=True)
-    session_id = Column(String, ForeignKey("chat_sessions.id"), nullable=True)
-    simulation_id = Column(String, ForeignKey("simulations.id"), nullable=True)
+    # Indexes for faster filtering logs by session or simulation
+    session_id = Column(String, ForeignKey("chat_sessions.id"), nullable=True, index=True)
+    simulation_id = Column(String, ForeignKey("simulations.id"), nullable=True, index=True)
     
     prompt_context = Column(JSON)  # Stores system prompt, history, user input
     raw_response = Column(Text)    # Full raw response from LLM
