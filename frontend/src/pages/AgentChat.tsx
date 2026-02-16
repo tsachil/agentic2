@@ -183,7 +183,7 @@ export default function AgentChat() {
                   <Typography>Select a chat or start a new one</Typography>
               </Box>
           ) : (
-            <List>
+            <List role="log" aria-live="polite" aria-relevant="additions">
                 {messages.length === 0 && (
                     <Typography sx={{ textAlign: 'center', mt: 4, color: 'text.secondary' }}>
                         Start chatting with {agent.name}...
@@ -242,14 +242,26 @@ export default function AgentChat() {
         <Paper elevation={3} sx={{ p: 2, display: 'flex', gap: 1 }}>
           <TextField
             fullWidth
+            multiline
+            maxRows={4}
             placeholder="Type a message..."
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+              }
+            }}
             disabled={loading || !currentSessionId}
             size="small"
           />
-          <IconButton color="primary" onClick={handleSend} disabled={loading || !input.trim() || !currentSessionId}>
+          <IconButton
+            color="primary"
+            onClick={handleSend}
+            disabled={loading || !input.trim() || !currentSessionId}
+            aria-label="Send message"
+          >
             <SendIcon />
           </IconButton>
         </Paper>
