@@ -86,12 +86,12 @@ class Simulation(Base):
     __tablename__ = "simulations"
 
     id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
-    owner_id = Column(Integer, ForeignKey("users.id"))
+    owner_id = Column(Integer, ForeignKey("users.id"), index=True)
     name = Column(String)
     status = Column(String, default="active") # active, paused, completed
     agent_ids = Column(JSON) # List of agent IDs participating
     created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), index=True)
 
     messages = relationship("SimulationMessage", back_populates="simulation", cascade="all, delete-orphan", order_by="SimulationMessage.created_at")
 
@@ -137,14 +137,14 @@ class AgentExecutionLog(Base):
 
     id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
     agent_id = Column(String, ForeignKey("agents.id"), index=True)
-    session_id = Column(String, ForeignKey("chat_sessions.id"), nullable=True)
-    simulation_id = Column(String, ForeignKey("simulations.id"), nullable=True)
+    session_id = Column(String, ForeignKey("chat_sessions.id"), nullable=True, index=True)
+    simulation_id = Column(String, ForeignKey("simulations.id"), nullable=True, index=True)
     
     prompt_context = Column(JSON)  # Stores system prompt, history, user input
     raw_response = Column(Text)    # Full raw response from LLM
     thought_process = Column(Text) # Extracted chain of thought
     execution_time_ms = Column(Integer)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
 
     agent = relationship("Agent")
 
