@@ -13,3 +13,7 @@
 ## 2025-05-22 - Action Button Context
 **Learning:** In lists of items (like agent cards), buttons with generic labels like "Manage" or "Chat" are confusing for screen reader users as they hear them repeated without context.
 **Action:** Always append the item name to the aria-label, e.g., `aria-label={\`Manage \${agent.name}\`}`.
+
+## 2025-05-23 - Chat Input UX & Accessibility
+**Learning:** For chat interfaces, using a multiline `TextField` that sends on `Enter` (but allows newlines with `Shift+Enter`) significantly improves the user experience for composing longer messages. Crucially, checking `!e.nativeEvent.isComposing` in the `onKeyDown` handler is essential to prevent premature submission during IME composition (e.g., when typing in CJK languages).
+**Action:** Always implement chat inputs as multiline text fields with `onKeyDown` handlers that respect `isComposing` state and `Shift` key modifier.
