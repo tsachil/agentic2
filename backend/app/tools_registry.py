@@ -1,6 +1,8 @@
 import httpx
 import json
 import asyncio
+import ast
+import operator
 from typing import Dict, Any, Callable
 from datetime import datetime
 
@@ -67,12 +69,53 @@ class ToolService:
         return datetime.now().strftime(format)
 
     def _calculator(self, expression: str) -> str:
-        # Note: In production, use a safer math evaluator
+        """
+        Safely evaluates a mathematical expression using Python's AST.
+        Only allows basic arithmetic (+, -, *, /) and parentheses.
+        Blocks exponentiation (**) and other operations to prevent DoS.
+        """
+        MAX_LENGTH = 300
+        if len(expression) > MAX_LENGTH:
+            return f"Error: Expression too long (limit {MAX_LENGTH} chars)"
+
+        allowed_operators = {
+            ast.Add: operator.add,
+            ast.Sub: operator.sub,
+            ast.Mult: operator.mul,
+            ast.Div: operator.truediv,
+            ast.USub: operator.neg,
+            ast.UAdd: operator.pos,
+        }
+
+        def _eval_node(node):
+            if isinstance(node, ast.Constant):  # Python >= 3.8
+                if isinstance(node.value, (int, float)):
+                    return node.value
+                else:
+                    raise TypeError("Only numbers are allowed")
+            elif isinstance(node, ast.BinOp):
+                op_type = type(node.op)
+                if op_type in allowed_operators:
+                    left = _eval_node(node.left)
+                    right = _eval_node(node.right)
+                    return allowed_operators[op_type](left, right)
+                else:
+                    raise TypeError(f"Operator {op_type.__name__} not allowed")
+            elif isinstance(node, ast.UnaryOp):
+                op_type = type(node.op)
+                if op_type in allowed_operators:
+                    operand = _eval_node(node.operand)
+                    return allowed_operators[op_type](operand)
+                else:
+                    raise TypeError(f"Operator {op_type.__name__} not allowed")
+            else:
+                raise TypeError(f"Node type {type(node).__name__} not allowed")
+
         try:
-            # Basic validation
-            if not all(c in "0123456789+-*/(). " for c in expression):
-                return "Error: Invalid characters in expression"
-            return str(eval(expression, {"__builtins__": {}}, {}))
+            # Parse the expression into an AST
+            tree = ast.parse(expression, mode='eval')
+            result = _eval_node(tree.body)
+            return str(result)
         except Exception as e:
             return f"Error calculating: {str(e)}"
 
