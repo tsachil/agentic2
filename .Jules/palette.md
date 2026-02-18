@@ -13,3 +13,7 @@
 ## 2025-05-22 - Action Button Context
 **Learning:** In lists of items (like agent cards), buttons with generic labels like "Manage" or "Chat" are confusing for screen reader users as they hear them repeated without context.
 **Action:** Always append the item name to the aria-label, e.g., `aria-label={\`Manage \${agent.name}\`}`.
+
+## 2025-02-27 - Chat Input IME Composition
+**Learning:** Standard `Enter` key handlers on input fields can prematurely submit messages while users are still composing text using IME (e.g., for CJK languages), leading to frustration.
+**Action:** Always check `!e.nativeEvent.isComposing` in `onKeyDown` handlers before triggering submission on `Enter`.
