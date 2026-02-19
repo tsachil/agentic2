@@ -70,6 +70,10 @@ class ToolService:
         # Note: In production, use a safer math evaluator
         try:
             # Basic validation
+            if len(expression) > 300:
+                return "Error: Input too long (max 300 chars)"
+            if "**" in expression:
+                return "Error: Exponentiation is not allowed"
             if not all(c in "0123456789+-*/(). " for c in expression):
                 return "Error: Invalid characters in expression"
             return str(eval(expression, {"__builtins__": {}}, {}))
