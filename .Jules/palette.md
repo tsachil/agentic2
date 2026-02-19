@@ -13,3 +13,7 @@
 ## 2025-05-22 - Action Button Context
 **Learning:** In lists of items (like agent cards), buttons with generic labels like "Manage" or "Chat" are confusing for screen reader users as they hear them repeated without context.
 **Action:** Always append the item name to the aria-label, e.g., `aria-label={\`Manage \${agent.name}\`}`.
+
+## 2025-05-23 - Chat Input Accessibility & Interaction
+**Learning:** Chat inputs require `multiline` TextField for usability, but this breaks default "Enter to submit" behavior. `onKeyPress` is deprecated and unreliable for modifier keys; `onKeyDown` is required.
+**Action:** Implement `onKeyDown` to check `!e.shiftKey && e.key === 'Enter'` for submission. Also, use `slotProps={{ htmlInput: { 'aria-label': '...' } }}` for accessibility on MUI v7 TextFields.
