@@ -13,3 +13,7 @@
 ## 2025-05-22 - Action Button Context
 **Learning:** In lists of items (like agent cards), buttons with generic labels like "Manage" or "Chat" are confusing for screen reader users as they hear them repeated without context.
 **Action:** Always append the item name to the aria-label, e.g., `aria-label={\`Manage \${agent.name}\`}`.
+
+## 2025-02-18 - Chat Input & Display Newlines
+**Learning:** Default text input and display components collapse whitespace, which creates poor UX for chat interfaces. Users expect newlines to be preserved.
+**Action:** For chat interfaces, always enable `multiline` on input and apply `whiteSpace: 'pre-wrap'` on message display. Also, ensure `Shift+Enter` inserts newline while `Enter` sends.
