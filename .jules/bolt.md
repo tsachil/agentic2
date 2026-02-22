@@ -5,3 +5,7 @@
 ## 2026-02-03 - Missing Indexes on Foreign Keys
 **Learning:** Foreign keys in SQLAlchemy models do not automatically create indexes in many databases (like Postgres). Missing indexes on `ChatMessage.session_id` caused O(N) full table scans when fetching chat history, which is a critical path operation.
 **Action:** Always explicitly set `index=True` on foreign key columns in SQLAlchemy models that are frequently used for filtering or joining (e.g., `session_id`, `user_id`, `agent_id`).
+
+## 2026-02-05 - Missing Indexes on Sort Keys
+**Learning:** Filtering by indexed columns is not enough if the query also sorts by a non-indexed column (like `created_at` in logs). This can still cause slow performance (filesort) as the database must read all filtered rows and sort them in memory.
+**Action:** Add `index=True` to columns used in `ORDER BY` clauses, especially for large tables like execution logs or message history.
