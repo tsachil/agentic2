@@ -13,3 +13,7 @@
 ## 2025-05-22 - Action Button Context
 **Learning:** In lists of items (like agent cards), buttons with generic labels like "Manage" or "Chat" are confusing for screen reader users as they hear them repeated without context.
 **Action:** Always append the item name to the aria-label, e.g., `aria-label={\`Manage \${agent.name}\`}`.
+
+## 2025-06-03 - Chat Input UX
+**Learning:** Default single-line TextFields in chat interfaces frustrate users who want to write longer messages or use paragraphs. Standard expectation is Enter to send, Shift+Enter for new line.
+**Action:** Always configure chat inputs as `multiline` with `onKeyDown` handlers for Enter/Shift+Enter logic.
