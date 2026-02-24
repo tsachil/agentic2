@@ -13,3 +13,7 @@
 ## 2025-05-22 - Action Button Context
 **Learning:** In lists of items (like agent cards), buttons with generic labels like "Manage" or "Chat" are confusing for screen reader users as they hear them repeated without context.
 **Action:** Always append the item name to the aria-label, e.g., `aria-label={\`Manage \${agent.name}\`}`.
+
+## 2026-02-24 - Multiline Chat Input
+**Learning:** Chat interfaces with single-line inputs force users to send messages prematurely or struggle with formatting, especially when sending structured data like code or lists.
+**Action:** Always default to a multiline-capable input (like MUI's `TextField` with `multiline`) that expands to fit content, while maintaining "Enter to send" behavior (using `Shift+Enter` for newlines).
