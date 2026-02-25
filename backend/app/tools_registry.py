@@ -1,6 +1,8 @@
 import httpx
 import json
 import asyncio
+import ast
+import operator
 from typing import Dict, Any, Callable
 from datetime import datetime
 
@@ -67,12 +69,44 @@ class ToolService:
         return datetime.now().strftime(format)
 
     def _calculator(self, expression: str) -> str:
-        # Note: In production, use a safer math evaluator
+        # Safe math evaluator using AST
+        operators = {
+            ast.Add: operator.add,
+            ast.Sub: operator.sub,
+            ast.Mult: operator.mul,
+            ast.Div: operator.truediv,
+            ast.USub: operator.neg,
+            ast.UAdd: operator.pos,
+        }
+
+        def _eval(node):
+            if isinstance(node, ast.Constant):  # Python 3.8+
+                if isinstance(node.value, (int, float)):
+                    return node.value
+                raise ValueError(f"Invalid type: {type(node.value)}")
+            elif isinstance(node, ast.BinOp):
+                left = _eval(node.left)
+                right = _eval(node.right)
+                op_type = type(node.op)
+                if op_type not in operators:
+                    raise ValueError(f"Unsupported operator: {op_type}")
+                return operators[op_type](left, right)
+            elif isinstance(node, ast.UnaryOp):
+                operand = _eval(node.operand)
+                op_type = type(node.op)
+                if op_type not in operators:
+                    raise ValueError(f"Unsupported operator: {op_type}")
+                return operators[op_type](operand)
+            elif isinstance(node, ast.Expression):
+                return _eval(node.body)
+            else:
+                raise ValueError(f"Unsupported AST node: {type(node)}")
+
         try:
-            # Basic validation
-            if not all(c in "0123456789+-*/(). " for c in expression):
-                return "Error: Invalid characters in expression"
-            return str(eval(expression, {"__builtins__": {}}, {}))
+            # AST parsing handles structure validation
+            tree = ast.parse(expression, mode='eval')
+            result = _eval(tree.body)
+            return str(result)
         except Exception as e:
             return f"Error calculating: {str(e)}"
 
