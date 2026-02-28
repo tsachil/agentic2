@@ -243,7 +243,7 @@ const AgentInspector: React.FC = () => {
                                         )}
                                     </TableCell>
                                     <TableCell align="center">
-                                        <IconButton size="small" onClick={() => handleViewDetails(log)} color="primary">
+                                        <IconButton size="small" onClick={() => handleViewDetails(log)} color="primary" aria-label="View log details">
                                             <VisibilityIcon fontSize="small" />
                                         </IconButton>
                                     </TableCell>
