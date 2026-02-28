@@ -249,7 +249,7 @@ export default function AgentChat() {
             disabled={loading || !currentSessionId}
             size="small"
           />
-          <IconButton color="primary" onClick={handleSend} disabled={loading || !input.trim() || !currentSessionId}>
+          <IconButton color="primary" onClick={handleSend} disabled={loading || !input.trim() || !currentSessionId} aria-label="Send message">
             <SendIcon />
           </IconButton>
         </Paper>
