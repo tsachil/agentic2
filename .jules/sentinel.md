@@ -1,4 +1,4 @@
-## 2026-02-03 - [Permissive CORS Configuration]
-**Vulnerability:** The backend was configured with `allow_origins=["*"]` and `allow_credentials=True`, which is a security risk allowing potential Cross-Site Request Forgery (CSRF) or unauthorized cross-origin access.
-**Learning:** Developers often default to `*` for convenience during development, but this must be strictly restricted in production. Hardcoding `*` overrides environment variables designed to control this.
-**Prevention:** Use `os.getenv("ALLOWED_ORIGINS")` to dynamically configure CORS policies and validate that it defaults to safe values (e.g., localhost) rather than `*`.
+## 2024-05-18 - [Fix DoS Vulnerability in Calculator Tool]
+**Vulnerability:** The `_calculator` function allowed exponentiation (`**`) within Python's `eval()`, enabling an attacker to submit computationally expensive expressions (e.g., `9**9**9`) that cause a Denial of Service by hanging the server process. Additionally, there was no limit on the length of the mathematical expression input.
+**Learning:** Even with a strict character whitelist, `eval()` remains dangerous if specific operators like `**` are permitted, as they can consume excessive CPU resources.
+**Prevention:** Explicitly block problematic operators (like `**`) before passing user input to `eval()`, and always enforce strict length limits on inputs processed by resource-intensive functions.
