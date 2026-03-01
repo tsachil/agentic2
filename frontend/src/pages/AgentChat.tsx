@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import type { KeyboardEvent } from 'react';
 import { 
   Box, 
   Typography, 
@@ -13,7 +14,8 @@ import {
   Breadcrumbs,
   Link as MuiLink,
   ListItemButton,
-  Button
+  Button,
+  Tooltip
 } from '@mui/material';
 import SendIcon from '@mui/icons-material/Send';
 import AddIcon from '@mui/icons-material/Add';
@@ -239,19 +241,35 @@ export default function AgentChat() {
         </Box>
 
         {/* Input */}
-        <Paper elevation={3} sx={{ p: 2, display: 'flex', gap: 1 }}>
+        <Paper elevation={3} sx={{ p: 2, display: 'flex', gap: 1, alignItems: 'flex-end' }}>
           <TextField
             fullWidth
+            multiline
+            maxRows={4}
             placeholder="Type a message..."
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+            onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
+              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                handleSend();
+              }
+            }}
             disabled={loading || !currentSessionId}
             size="small"
           />
-          <IconButton color="primary" onClick={handleSend} disabled={loading || !input.trim() || !currentSessionId}>
-            <SendIcon />
-          </IconButton>
+          <Tooltip title="Send (Enter)">
+            <span>
+              <IconButton
+                color="primary"
+                onClick={handleSend}
+                disabled={loading || !input.trim() || !currentSessionId}
+                aria-label="Send message"
+              >
+                {loading ? <CircularProgress size={24} /> : <SendIcon />}
+              </IconButton>
+            </span>
+          </Tooltip>
         </Paper>
       </Box>
     </Box>
