@@ -1,0 +1,3 @@
+## 2026-03-01 - [Playwright Dummy Token Setup for Frontend Testing]
+**Learning:** When testing frontend UI components that rely on an authenticated state (like decoding a JWT from localStorage for the user profile), providing a simple string like `'dummy.jwt.signature'` or `'header.payload.signature'` is insufficient and will crash the UI (e.g., `jwt-decode` error "invalid token specified").
+**Action:** When injecting a dummy JWT into `localStorage` for Playwright testing, construct a structurally valid token with base64-encoded JSON in the header and payload (e.g., `base64.b64encode(b'{"sub":"test@example.com"}')`).
