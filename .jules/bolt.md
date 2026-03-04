@@ -5,3 +5,6 @@
 ## 2026-02-03 - Missing Indexes on Foreign Keys
 **Learning:** Foreign keys in SQLAlchemy models do not automatically create indexes in many databases (like Postgres). Missing indexes on `ChatMessage.session_id` caused O(N) full table scans when fetching chat history, which is a critical path operation.
 **Action:** Always explicitly set `index=True` on foreign key columns in SQLAlchemy models that are frequently used for filtering or joining (e.g., `session_id`, `user_id`, `agent_id`).
+## 2026-03-04 - Eager Loading Agent Tools
+**Learning:** Returning SQLAlchemy models containing lazy-loaded relationships (like `Agent.tools`) directly from FastAPI endpoints causes N+1 queries during Pydantic serialization.
+**Action:** Always use explicit eager loading like `options(subqueryload(models.Agent.tools))` in the initial `db.query` to prevent this overhead.
