@@ -81,10 +81,15 @@ def get_simulation_context(db: Session, sim_id: str, user_id: int) -> Tuple[Opti
         return None, None, []
 
     # Simple Round-Robin Logic
-    # 1. Get last message to see who spoke
-    last_msg = db.query(models.SimulationMessage).filter(
+    # 1. Construct context from previous messages and get the last message
+    # Optimization: query the most recent 10 messages and use the first one as last_msg
+    recent_messages_desc = db.query(models.SimulationMessage).filter(
         models.SimulationMessage.simulation_id == sim_id
-    ).order_by(models.SimulationMessage.created_at.desc()).first()
+    ).order_by(models.SimulationMessage.created_at.desc()).limit(10).all()
+
+    recent_messages = recent_messages_desc[::-1] # Reverse to get ascending order for context
+
+    last_msg = recent_messages_desc[0] if recent_messages_desc else None
 
     # 2. Determine next agent
     next_agent_id = sim.agent_ids[0]
@@ -96,12 +101,6 @@ def get_simulation_context(db: Session, sim_id: str, user_id: int) -> Tuple[Opti
             pass # Default to first agent
             
     agent = db.query(models.Agent).filter(models.Agent.id == next_agent_id).first()
-    
-    # 3. Construct context from previous messages
-    # We'll take the last 10 messages for context
-    recent_messages = db.query(models.SimulationMessage).filter(
-        models.SimulationMessage.simulation_id == sim_id
-    ).order_by(models.SimulationMessage.created_at.asc()).limit(10).all()
     
     return sim, agent, recent_messages
 
