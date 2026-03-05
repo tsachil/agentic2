@@ -128,9 +128,16 @@ def get_tool_logs(tool_id: str, db: Session = Depends(database.get_db), current_
     if not tool:
         raise HTTPException(status_code=404, detail="Tool not found")
         
-    # Query last 200 logs to scan for tool usage
+    # Query last 200 logs to scan for tool usage, filtering by current_user
     # Optimization: In prod, use JSON containment query or separate table
-    logs = db.query(models.AgentExecutionLog).order_by(models.AgentExecutionLog.created_at.desc()).limit(200).all()
+    logs = (
+        db.query(models.AgentExecutionLog)
+        .join(models.Agent, models.AgentExecutionLog.agent_id == models.Agent.id)
+        .filter(models.Agent.owner_id == current_user.id)
+        .order_by(models.AgentExecutionLog.created_at.desc())
+        .limit(200)
+        .all()
+    )
     
     # Sanitize tool name to match what is sent to/from Gemini
     safe_name = re.sub(r'[^a-zA-Z0-9_]', '_', tool.name)

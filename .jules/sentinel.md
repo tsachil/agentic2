@@ -1,4 +1,4 @@
-## 2026-02-03 - [Permissive CORS Configuration]
-**Vulnerability:** The backend was configured with `allow_origins=["*"]` and `allow_credentials=True`, which is a security risk allowing potential Cross-Site Request Forgery (CSRF) or unauthorized cross-origin access.
-**Learning:** Developers often default to `*` for convenience during development, but this must be strictly restricted in production. Hardcoding `*` overrides environment variables designed to control this.
-**Prevention:** Use `os.getenv("ALLOWED_ORIGINS")` to dynamically configure CORS policies and validate that it defaults to safe values (e.g., localhost) rather than `*`.
+## 2025-03-05 - Fix Information Disclosure in get_tool_logs
+**Vulnerability:** Information Disclosure vulnerability in `/tools/{tool_id}/logs` API endpoint allowed any authenticated user to fetch tool execution logs of agents belonging to any user without filtering.
+**Learning:** Returning logs from a shared `AgentExecutionLog` table without filtering on an ownership link exposes private execution history (prompts, arguments, tool calls) to other users.
+**Prevention:** Always verify object ownership directly or through related models (e.g. `AgentExecutionLog` -> `Agent.owner_id`) when returning resources from list endpoints.
