@@ -2,3 +2,7 @@
 **Vulnerability:** The backend was configured with `allow_origins=["*"]` and `allow_credentials=True`, which is a security risk allowing potential Cross-Site Request Forgery (CSRF) or unauthorized cross-origin access.
 **Learning:** Developers often default to `*` for convenience during development, but this must be strictly restricted in production. Hardcoding `*` overrides environment variables designed to control this.
 **Prevention:** Use `os.getenv("ALLOWED_ORIGINS")` to dynamically configure CORS policies and validate that it defaults to safe values (e.g., localhost) rather than `*`.
+## 2026-03-06 - [CRITICAL] Information Disclosure in AgentExecutionLog queries
+**Vulnerability:** The `/tools/{tool_id}/logs` endpoint exposed all `AgentExecutionLog` records matching a specific tool without verifying ownership. This allowed any authenticated user to view potentially sensitive inputs, outputs, and URLs associated with another user's agent executions.
+**Learning:** By default, accessing tables containing multi-user data (like `AgentExecutionLog` which references `Agent`) requires explicit filtering by `owner_id`. When dealing with nested relationships (e.g. `AgentExecutionLog` -> `Agent` -> `User`), omitting the `JOIN` and `FILTER` logic leads directly to unauthorized data disclosure.
+**Prevention:** Always ensure that queries fetching user-associated records explicitly filter by `current_user.id`, either directly if the table has an `owner_id`/`user_id` column, or through a `JOIN` on the parent table that enforces the ownership constraint.
