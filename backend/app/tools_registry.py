@@ -1,6 +1,9 @@
 import httpx
 import json
 import asyncio
+import socket
+import ipaddress
+import urllib.parse
 from typing import Dict, Any, Callable
 from datetime import datetime
 
@@ -49,6 +52,9 @@ class ToolService:
         
         metadata = {"url": url, "method": method}
 
+        if not await self._is_safe_url(url):
+            return "Error calling API tool: URL is not safe or points to a private IP", metadata
+
         async with httpx.AsyncClient() as client:
             try:
                 if method == "GET":
@@ -60,6 +66,24 @@ class ToolService:
                 return json.dumps(response.json()), metadata
             except Exception as e:
                 return f"Error calling API tool: {str(e)}", metadata
+
+    async def _is_safe_url(self, url: str) -> bool:
+        try:
+            parsed = urllib.parse.urlparse(url)
+            if parsed.scheme not in ('http', 'https'):
+                return False
+            hostname = parsed.hostname
+            if not hostname:
+                return False
+            loop = asyncio.get_event_loop()
+            addrinfo = await loop.getaddrinfo(hostname, None, family=socket.AF_INET)
+            ip = addrinfo[0][4][0]
+            ip_obj = ipaddress.ip_address(ip)
+            if ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_link_local or ip_obj.is_multicast or ip_obj.is_reserved or not ip_obj.is_global:
+                return False
+            return True
+        except Exception:
+            return False
 
     # --- Builtin Tool Implementations ---
     
