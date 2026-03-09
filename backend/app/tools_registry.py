@@ -1,6 +1,8 @@
 import httpx
 import json
 import asyncio
+import ipaddress
+from urllib.parse import urlparse
 from typing import Dict, Any, Callable
 from datetime import datetime
 
@@ -10,6 +12,25 @@ class ToolService:
             "get_current_time": self._get_current_time,
             "calculator": self._calculator
         }
+
+    async def _is_safe_url(self, url: str) -> bool:
+        try:
+            parsed = urlparse(url)
+            hostname = parsed.hostname
+            if not hostname:
+                return False
+            if parsed.scheme not in ("http", "https"):
+                return False
+            loop = asyncio.get_running_loop()
+            addr_info = await loop.getaddrinfo(hostname, None)
+            for info in addr_info:
+                ip = info[4][0]
+                ip_obj = ipaddress.ip_address(ip)
+                if ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_link_local or ip_obj.is_multicast or ip_obj.is_unspecified:
+                    return False
+            return True
+        except Exception:
+            return False
 
     async def execute_tool(self, tool_model: Any, arguments: Dict[str, Any]) -> tuple[str, Dict[str, Any]]:
         if tool_model.type == "builtin":
@@ -48,6 +69,10 @@ class ToolService:
                     del request_args[key]
         
         metadata = {"url": url, "method": method}
+
+        # SSRF Protection: Validate the URL before making the request
+        if not await self._is_safe_url(url):
+            return "Error: Invalid or blocked URL. Internal/Private IPs are not allowed.", metadata
 
         async with httpx.AsyncClient() as client:
             try:
