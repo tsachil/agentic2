@@ -28,7 +28,8 @@ async def test_execute_api_error_path():
     mock_client.__aenter__.return_value = mock_client
     mock_client.__aexit__.return_value = None
 
-    with patch("httpx.AsyncClient", return_value=mock_client):
+    with patch("httpx.AsyncClient", return_value=mock_client), \
+         patch.object(service, '_is_safe_url', new_callable=AsyncMock, return_value=True):
         result, meta = await service._execute_api(config, arguments)
 
     assert "Error calling API tool" in result
