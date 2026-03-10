@@ -162,3 +162,19 @@ def test_tool_logs_include_prompt_context_events(client, auth_header, db):
     assert len(logs) == 1
     assert logs[0]["tool_name"] == tool["name"]
     assert logs[0]["request_url"] == "https://api.example.com"
+
+def test_calculator_tool_security():
+    from app.tools_registry import tool_service
+
+    # Test length limit
+    long_expr = "1" * 101
+    assert "Expression too long" in tool_service._calculator(long_expr)
+
+    # Test exponentiation block
+    assert "Exponentiation (**) is not allowed" in tool_service._calculator("10**100")
+
+    # Test invalid characters
+    assert "Invalid characters" in tool_service._calculator("__import__('os').system('ls')")
+
+    # Test valid expression
+    assert tool_service._calculator("2 + 2") == "4"
