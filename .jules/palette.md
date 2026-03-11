@@ -1,0 +1,3 @@
+## 2025-02-14 - MUI Tooltip on Disabled Element & IME Composition Handling
+**Learning:** In Material-UI, `Tooltip` does not render when wrapping disabled elements directly, because disabled elements don't fire pointer events. Also, when handling `Enter` keydown events on `TextField`, IME composing can prematurely trigger message sending.
+**Action:** Always wrap disabled elements like `IconButton` inside a `<span>` to trigger `Tooltip`. Use `!e.nativeEvent.isComposing` in `onKeyDown` to gracefully handle input composed from non-Latin keyboards.
