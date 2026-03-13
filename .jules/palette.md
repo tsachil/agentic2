@@ -1,0 +1,3 @@
+## 2024-05-18 - Tooltips on Disabled MUI Elements & Multiline Text Input Handling
+**Learning:** In Material-UI (MUI), a `Tooltip` wrapping a disabled element (like an `IconButton`) won't trigger because disabled elements do not fire pointer events. Additionally, when implementing 'Enter' to send on React `TextField` components, using `onKeyDown` and checking `!e.nativeEvent.isComposing` is critical to prevent premature submissions during IME composition (e.g., non-Latin keyboards), and `!e.shiftKey` must be checked to allow multiline breaks.
+**Action:** Always wrap disabled MUI elements in a `<span>` when using Tooltips. Use `onKeyDown` instead of `onKeyPress`, and explicitly check `!e.nativeEvent.isComposing` and `!e.shiftKey` when overriding the 'Enter' key behavior.
