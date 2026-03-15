@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 from sqlalchemy import func
 from typing import List
 from datetime import datetime
@@ -23,7 +23,9 @@ def create_agent(agent: schemas.AgentCreate, db: Session = Depends(database.get_
 
 @router.get("/", response_model=List[schemas.AgentResponse])
 def read_agents(skip: int = 0, limit: int = 100, db: Session = Depends(database.get_db), current_user: models.User = Depends(auth.get_current_user)):
-    agents = db.query(models.Agent).filter(models.Agent.owner_id == current_user.id).offset(skip).limit(limit).all()
+    # ⚡ Bolt: Use explicit eager loading (selectinload) for the 'tools' relationship
+    # to prevent N+1 queries during Pydantic serialization of AgentResponse
+    agents = db.query(models.Agent).options(selectinload(models.Agent.tools)).filter(models.Agent.owner_id == current_user.id).offset(skip).limit(limit).all()
     return agents
 
 @router.get("/{agent_id}", response_model=schemas.AgentResponse)
