@@ -13,7 +13,7 @@ import {
     Button, Accordion, AccordionSummary, AccordionDetails, Typography,
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Chip,
     Dialog, DialogTitle, DialogContent, DialogActions, Box, IconButton,
-    TextField, InputAdornment, TableSortLabel
+    TextField, InputAdornment, TableSortLabel, Tooltip
 } from '@mui/material';
 
 type Order = 'asc' | 'desc';
@@ -243,9 +243,11 @@ const AgentInspector: React.FC = () => {
                                         )}
                                     </TableCell>
                                     <TableCell align="center">
-                                        <IconButton size="small" onClick={() => handleViewDetails(log)} color="primary">
-                                            <VisibilityIcon fontSize="small" />
-                                        </IconButton>
+                                        <Tooltip title="View details">
+                                            <IconButton size="small" onClick={() => handleViewDetails(log)} color="primary" aria-label="View log details">
+                                                <VisibilityIcon fontSize="small" />
+                                            </IconButton>
+                                        </Tooltip>
                                     </TableCell>
                                 </TableRow>
                             ))
