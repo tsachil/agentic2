@@ -162,3 +162,26 @@ def test_tool_logs_include_prompt_context_events(client, auth_header, db):
     assert len(logs) == 1
     assert logs[0]["tool_name"] == tool["name"]
     assert logs[0]["request_url"] == "https://api.example.com"
+
+
+def test_calculator_dos_prevention(client, auth_header):
+    # Ensure tool exists
+    client.post("/tools/seed", headers=auth_header)
+
+    # Retrieve the calculator tool
+    tools = client.get("/tools/", headers=auth_header).json()
+    calc_tool = next(t for t in tools if t['name'] == 'calculator')
+    tool_id = calc_tool['id']
+
+    # 1. Test normal operation
+    res = client.post(f"/tools/{tool_id}/test", json={"expression": "2+2"}, headers=auth_header)
+    assert res.json()["result"] == "4"
+
+    # 2. Test length restriction (101 characters)
+    long_expr = "1" * 101
+    res = client.post(f"/tools/{tool_id}/test", json={"expression": long_expr}, headers=auth_header)
+    assert res.json()["result"] == "Error: Expression too long"
+
+    # 3. Test exponentiation restriction
+    res = client.post(f"/tools/{tool_id}/test", json={"expression": "9**9"}, headers=auth_header)
+    assert res.json()["result"] == "Error: Exponentiation is not allowed"

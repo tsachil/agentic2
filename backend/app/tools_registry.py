@@ -72,6 +72,15 @@ class ToolService:
             # Basic validation
             if not all(c in "0123456789+-*/(). " for c in expression):
                 return "Error: Invalid characters in expression"
+
+            # Security: Prevent DoS by restricting expression length
+            if len(expression) > 100:
+                return "Error: Expression too long"
+
+            # Security: Prevent computationally expensive exponentiation attacks
+            if "**" in expression:
+                return "Error: Exponentiation is not allowed"
+
             return str(eval(expression, {"__builtins__": {}}, {}))
         except Exception as e:
             return f"Error calculating: {str(e)}"
