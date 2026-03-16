@@ -13,7 +13,8 @@ import {
   Breadcrumbs,
   Link as MuiLink,
   ListItemButton,
-  Button
+  Button,
+  Tooltip
 } from '@mui/material';
 import SendIcon from '@mui/icons-material/Send';
 import AddIcon from '@mui/icons-material/Add';
@@ -249,9 +250,18 @@ export default function AgentChat() {
             disabled={loading || !currentSessionId}
             size="small"
           />
-          <IconButton color="primary" onClick={handleSend} disabled={loading || !input.trim() || !currentSessionId}>
-            <SendIcon />
-          </IconButton>
+          <Tooltip title="Send (Enter)">
+            <span>
+              <IconButton
+                color="primary"
+                onClick={handleSend}
+                disabled={loading || !input.trim() || !currentSessionId}
+                aria-label="Send message"
+              >
+                {loading ? <CircularProgress size={24} color="inherit" /> : <SendIcon />}
+              </IconButton>
+            </span>
+          </Tooltip>
         </Paper>
       </Box>
     </Box>
