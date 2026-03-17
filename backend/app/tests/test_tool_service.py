@@ -33,3 +33,16 @@ async def test_execute_api_error_path():
 
     assert "Error calling API tool" in result
     assert meta["method"] == "GET"
+
+def test_calculator_dos_prevention():
+    service = ToolService()
+
+    # Test valid expression
+    assert service._calculator("2 + 2") == "4"
+
+    # Test length limit
+    long_expr = "1" + " + 1" * 50
+    assert "Error: Expression too long" in service._calculator(long_expr)
+
+    # Test exponentiation block
+    assert "Error: Exponentiation is not allowed" in service._calculator("9**9**9")
